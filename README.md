@@ -1,6 +1,6 @@
 # The All-Rounder
 
-A single-page general physical fitness test: 10 events, 10 hours, 100 points, graded A through D.
+A single-page general physical fitness challenge: 1 day, 10 events, 100 points, graded A through D.
 Enter your age, sex, and bodyweight to see personalized Advanced / Intermediate / Beginner
 benchmarks for every event, then log your results for a live score.
 
@@ -26,6 +26,9 @@ Then visit `http://localhost:8000`.
 - `topo.svg`: topographic background.
 - `fonts/`: self-hosted Archivo (variable) and IBM Plex Mono, Latin subset. Both are under the SIL Open Font License 1.1.
 - `og-image.png`: social share preview image (1200×630).
+- `favicon.svg`, `icons/`: favicon and home-screen icons.
+- `manifest.webmanifest`: lets the page be installed as an app.
+- `sw.js`: service worker for offline use. It fetches from the network first and falls back to its cache, and precaches the files in `SHELL` on first visit. Add any new file the page needs to that list.
 
 ## Changing the standard
 

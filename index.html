@@ -3,20 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>The All-Rounder — A General Physical Fitness Test</title>
-<meta name="description" content="A general physical fitness test: 10 events, 10 hours, 100 points. Benchmarks calibrated to your age, sex, and bodyweight where relevant, graded A through D.">
+<title>The All-Rounder — A General Physical Fitness Challenge</title>
+<meta name="description" content="A general physical fitness challenge: 1 day, 10 events, 100 points. Benchmarks calibrated to your age, sex, and bodyweight where relevant, graded A through D.">
 
 <meta property="og:type" content="website">
 <meta property="og:title" content="The All-Rounder">
-<meta property="og:description" content="A general physical fitness test: 10 events, 10 hours, 100 points, graded A through D.">
+<meta property="og:description" content="A general physical fitness challenge: 1 day, 10 events, 100 points, graded A through D.">
 <meta property="og:image" content="og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="The All-Rounder">
-<meta name="twitter:description" content="A general physical fitness test: 10 events, 10 hours, 100 points, graded A through D.">
+<meta name="twitter:description" content="A general physical fitness challenge: 1 day, 10 events, 100 points, graded A through D.">
 <meta name="twitter:image" content="og-image.png">
+
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2f3b24">
 
 <link rel="preload" href="fonts/archivo-latin-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
@@ -27,10 +33,10 @@
 
   <header class="hero">
     <h1>The All-Rounder</h1>
-    <p class="tagline">10 events. 10 hours. 100 points.</p>
+    <p class="tagline">1 Day. 10 Events. 100 Points.</p>
     <p class="lede">
       Take the All-Rounder fitness challenge! Complete ten events covering strength, power,
-      endurance, speed, and cardio, in any order, within ten hours. Each event is scored
+      endurance, speed, and cardio, in any order, within one calendar day. Each event is scored
       against benchmarks for your age, sex, and bodyweight where relevant.
     </p>
   </header>
@@ -75,7 +81,7 @@
   <section class="result">
     <div class="result-total">
       <span class="result-label">Total</span>
-      <span class="result-value"><span id="total-score">0</span><span class="result-of">%</span></span>
+      <span class="result-value"><span id="total-score">—</span><span class="result-of">/<span id="total-possible">100</span></span></span>
     </div>
     <div class="result-grade">
       <span class="result-label">Grade</span>
@@ -91,13 +97,15 @@
     <h2 id="how-heading">How Scoring Works</h2>
     <p>
       Each event is worth 10 points. Your benchmarks set four anchors:
-      Advanced (10 points), Intermediate (7.5), Beginner (5), and Unfit (2.5).
-      Performances between anchors earn proportional credit. Meeting Advanced earns the full
-      10.
+      Advanced (10 points), Intermediate (7.5), Beginner (5), and Untrained (2.5).
+      Performances between anchors earn proportional credit, and points taper to zero below
+      Untrained. Meeting Advanced earns the full 10.
     </p>
     <p>
-      An official grade requires a valid result in all ten events. If any event is missing,
-      the result is <strong>Incomplete</strong>.
+      Your total counts the points earned out of the points available in the events you've
+      entered, so eight events are scored out of 80. An official grade requires a valid
+      result in all ten events. If any event is missing, the result is
+      <strong>Incomplete</strong>.
     </p>
     <table class="grade-table">
       <thead>
@@ -123,28 +131,36 @@
           (1.5-mile run, half-mile swim).
         </p>
         <p>
-          Benchmarks are calibrated by the demographic variables each event's norms depend on,
-          using published norms and performance standards where available. Barbell lifts are
-          scaled to sex and bodyweight with a modest age adjustment. Bodyweight-independent
-          events are calibrated by age and sex. Bodyweight never makes running, swimming, or
-          shuttle standards easier.
+          Each event has four benchmarks (Advanced, Intermediate, Beginner, and Untrained) set
+          by sex and age band: 18&ndash;29, 30&ndash;39, 40&ndash;49, 50&ndash;59, 60&ndash;69,
+          and 70+. They are adapted from military fitness test scoring tables, Cooper Institute
+          norms for the 1.5-mile run, and published strength standards, adjusted where the
+          All-Rounder's protocol differs from the source, such as scaling a 500-yard swim table to
+          880 yards.[1&ndash;10]
         </p>
         <p>
-          Anchors are drawn from military fitness test scoring tables, Cooper Institute norms,
-          and established strength standards, adapted where the protocol differs.[1&ndash;9]
-          Cardiorespiratory fitness, muscular strength, and push-up capacity are each
-          independently associated with lower all-cause mortality and cardiovascular risk.[10&ndash;13]
+          The barbell lifts are scaled to bodyweight. Each lift benchmark is set at a reference
+          bodyweight (180 lb for men, 140 lb for women) and scaled by bodyweight to the 0.67
+          power, a common allometric approach in strength research.[11] Lift benchmarks also
+          ease gradually from age 40. Bodyweight does not affect any other event.
         </p>
         <p>
-          The All-Rounder is independently developed. It has not been clinically validated as a
-          complete fitness assessment and is not a medical standard or diagnosis. Maximal
-          lifting, running, and swimming carry risk: test within your abilities, use proper
-          technique and safety equipment, and seek medical guidance when appropriate.
+          The evidence is stronger for some events than others. The run, pushup, plank,
+          pullup, and lift benchmarks rest on large published tables. The broad jump and
+          shuttle norms come from coaching references that don't document the populations
+          behind them, and few sources extend past age 60, so the 70+ benchmarks extend the
+          trend of the younger bands.
         </p>
-        <p class="provisional-note" id="provisional-note">
-          Version <span data-standard-version>1.3</span> is provisional. Benchmarks will
-          change as the evidence review is completed, and every result is labeled with the
-          version it was scored under.
+        <p>
+          In large observational studies, higher cardiorespiratory fitness is associated with
+          lower all-cause mortality,[12, 13] as is greater muscular strength.[14] In one cohort
+          of active men, higher push-up capacity was associated with fewer cardiovascular
+          events.[15]
+        </p>
+        <p>
+          The All-Rounder is independently developed. Maximal lifting, running, and swimming
+          carry risk: test within your abilities, use proper technique and safety equipment,
+          and seek medical guidance when appropriate.
         </p>
       </div>
     </details>
@@ -160,7 +176,7 @@
   </section>
 
   <div class="version-row">
-    <p class="standard-version">Version <span data-standard-version>1.3</span></p>
+    <p class="standard-version">Version <span data-standard-version>1.4</span></p>
   </div>
 
   <footer class="footer">

@@ -112,8 +112,8 @@
       case "reps":
         return `<input type="number" id="${fieldId(ev)}" aria-label="${name} result" ${described} min="0" max="999" inputmode="numeric" placeholder="reps"><span class="unit-label" id="${unit}">reps</span>`;
       case "time":
-        // Standard keyboard so ":" is reachable on phones.
-        return `<input type="text" id="${fieldId(ev)}" aria-label="${name} result, minutes and seconds" aria-describedby="${hint}" placeholder="MM:SS" maxlength="8" autocomplete="off">`;
+        // Digits only: the colon is inserted as you type (see formatTimeInput).
+        return `<input type="text" id="${fieldId(ev)}" aria-label="${name} result, minutes and seconds" aria-describedby="${hint}" placeholder="MM:SS" maxlength="8" inputmode="numeric" autocomplete="off">`;
       case "seconds":
         return `<input type="text" id="${fieldId(ev)}" aria-label="${name} result" ${described} placeholder="sec" maxlength="8" inputmode="decimal" autocomplete="off"><span class="unit-label" id="${unit}">sec</span>`;
       case "feet_inches":
@@ -145,7 +145,7 @@
               <span class="anchor-value" id="anchor-${ev.id}-${l.id}">—</span>
             </div>`).join("")}
         </div>
-        <div class="ev-input">
+        <div class="ev-input" data-input="${ev.input}">
           ${inputMarkup(ev)}
           <p class="ev-hint" id="hint-${ev.id}" hidden>${INPUT_HINTS[ev.input]}</p>
         </div>
@@ -174,9 +174,7 @@
 
   function renderStatic() {
     document.querySelectorAll("[data-standard-version]").forEach((el) => { el.textContent = STANDARD.version; });
-    document.querySelectorAll("[data-window-hours]").forEach((el) => { el.textContent = STANDARD.timeWindowHours; });
     document.getElementById("copyright-year").textContent = new Date().getFullYear();
-    document.getElementById("provisional-note").hidden = STANDARD.status !== "provisional";
 
     document.getElementById("sex-options").innerHTML = STANDARD.sexes.map((s) => `
       <label class="segment"><input type="radio" name="sex" value="${s.id}"><span>${s.label}</span></label>`).join("");
@@ -186,6 +184,17 @@
 
     renderGradeTable();
     renderRows();
+  }
+
+  // Keeps a time field in M:SS form while typing digits: "115" becomes
+  // "1:15", "1150" becomes "11:50", and deleting a digit re-flows the colon.
+  // Only reformats when typing at the end, so edits mid-field keep the caret.
+  function formatTimeInput(el) {
+    const raw = el.value;
+    if (!/^[\d:]*$/.test(raw) || el.selectionStart !== raw.length) return;
+    const digits = raw.replace(/:/g, "").slice(0, 5);
+    const formatted = digits.length >= 3 ? `${digits.slice(0, -2)}:${digits.slice(-2)}` : digits;
+    if (formatted !== raw) el.value = formatted;
   }
 
   function setInvalid(el, invalid) {
@@ -227,7 +236,13 @@
       chip.dataset.level = r.level || "";
     });
 
-    document.getElementById("total-score").textContent = result.total;
+    // Out of the points available in the events entered so far; with none
+    // entered, the full 100 like each row's "—/10".
+    const started = result.completedCount > 0;
+    document.getElementById("total-score").textContent = started ? result.total : "—";
+    document.getElementById("total-possible").textContent = started
+      ? result.possible
+      : STANDARD.events.length * STANDARD.scoring.maxPoints;
     const gradeEl = document.getElementById("total-grade");
     if (result.complete) {
       gradeEl.textContent = result.grade.grade;
@@ -343,17 +358,23 @@
   function buildShareText(result) {
     const tag = `The All-Rounder (Version ${STANDARD.version})`;
     if (result.complete) {
-      return `I scored ${result.total}% (${result.grade.grade} · ${result.grade.label}) on ${tag}. Think you can beat it?`;
+      return `I scored ${result.total}/${result.possible} (${result.grade.grade} · ${result.grade.label}) on ${tag}. Think you can beat it?`;
     }
     if (result.completedCount > 0) {
-      return `I'm ${result.completedCount}/${STANDARD.events.length} events into ${tag}: ${result.total} points so far.`;
+      return `I'm ${result.completedCount}/${STANDARD.events.length} events into ${tag}: ${result.total}/${result.possible} points so far.`;
     }
-    return `Check out ${tag}: 10 events, 10 hours, 100 points. How all-round is your fitness?`;
+    return `Check out ${tag}: 1 day, 10 events, 100 points. How all-round is your fitness?`;
   }
 
   // ---------- Wire up ----------
+  function registerServiceWorker() {
+    if (!("serviceWorker" in navigator) || !window.location.protocol.startsWith("http")) return;
+    navigator.serviceWorker.register("sw.js").catch(() => { /* offline support is optional */ });
+  }
+
   function init() {
     renderStatic();
+    registerServiceWorker();
 
     // A shared link wins over saved entries. Opening one doesn't overwrite
     // the saved scorecard until the visitor edits something.
@@ -366,7 +387,8 @@
 
     let result = recalcAll();
 
-    const onEdit = () => {
+    const onEdit = (e) => {
+      if (e.type === "input" && e.target.closest('.ev-input[data-input="time"]')) formatTimeInput(e.target);
       result = recalcAll();
       saveState();
     };

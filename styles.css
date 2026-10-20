@@ -43,7 +43,7 @@
   --level-advanced: var(--od-green);
   --level-intermediate: var(--olive);
   --level-beginner: #766838;
-  --level-unfit: #8c4a3c;
+  --level-untrained: #8c4a3c;
 
   /* Two typefaces: Archivo for words (heavy and slightly expanded for
      display, regular for prose and labels), IBM Plex Mono for numbers and
@@ -175,7 +175,8 @@ h1 {
 }
 
 .lede {
-  max-width: 34rem;
+  max-width: 38rem;
+  text-wrap: pretty;
   margin: 0 auto;
   color: var(--muted);
 }
@@ -220,6 +221,7 @@ a:focus-visible {
   padding: 0;
   overflow: hidden;
   clip: rect(0 0 0 0);
+  clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
 }
@@ -405,11 +407,15 @@ button:active {
 
 .event-row {
   display: grid;
-  grid-template-columns: minmax(13rem, 1.7fr) minmax(11rem, 1.5fr) 10rem 6.5rem;
+  /* Columns are sized to their content (widest name, three anchors, widest
+     input, score); the leftover width is shared evenly between them. A long
+     level chip ("Intermediate") may extend left into the gap. */
+  grid-template-columns: minmax(11.5rem, 13.5rem) minmax(11rem, 13rem) 7rem 4rem;
   grid-template-areas:
     "head anchors input score"
     "details details details details";
-  gap: 0.25rem 1.25rem;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
   align-items: center;
   background: #faf7ec;
   padding: 0.9rem 1rem;
@@ -419,7 +425,7 @@ button:active {
   grid-area: head;
   display: flex;
   gap: 0.75rem;
-  align-items: baseline;
+  align-items: center;
 }
 
 .ev-num {
@@ -505,15 +511,23 @@ button:active {
   color: var(--fail-red);
 }
 
+/* Each field is as wide as its longest expected entry, in mono characters. */
 .ev-input input {
-  flex: 1 1 auto;
-  min-width: 0;
+  --chars: 4;
+  flex: 0 0 auto;
+  width: calc(var(--chars) * 1ch + 1rem + 2px);
+  -moz-appearance: textfield;
 }
 
-.ev-input input.short {
-  width: 3.25rem;
-  flex: 0 1 auto;
+.ev-input input::-webkit-outer-spin-button,
+.ev-input input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
+
+.ev-input[data-input="time"] input,
+.ev-input[data-input="seconds"] input { --chars: 5; }
+.ev-input input.short { --chars: 2; }
 
 .ev-score {
   grid-area: score;
@@ -548,7 +562,7 @@ button:active {
 .level-chip[data-level="advanced"] { color: var(--level-advanced); }
 .level-chip[data-level="intermediate"] { color: var(--level-intermediate); }
 .level-chip[data-level="beginner"] { color: var(--level-beginner); }
-.level-chip[data-level="unfit"] { color: var(--level-unfit); }
+.level-chip[data-level="untrained"] { color: var(--level-untrained); }
 
 .details-toggle {
   font-size: var(--fs-label);
@@ -612,6 +626,12 @@ button:active {
   flex-direction: column;
 }
 
+/* Wide enough for "100/100", so the grade beside it stays put as the
+   total and its denominator change. */
+.result-total {
+  min-width: 9.5rem;
+}
+
 .result-label {
   font-size: var(--fs-label);
   font-weight: 700;
@@ -626,12 +646,10 @@ button:active {
   color: var(--paper);
 }
 
-/* Smaller than a letter grade, centered on the line beside the total. */
+/* Set like the level label beside a letter grade ("Intermediate"). */
 .result-value .incomplete {
-  display: inline-block;
-  font-size: 1.4rem;
-  line-height: calc(2.6rem * 1.1);
-  vertical-align: top;
+  font-size: 1.6rem;
+  color: var(--khaki-light);
 }
 
 .result-of {
@@ -740,10 +758,6 @@ button:active {
   font-size: var(--fs-small);
 }
 
-.provisional-note {
-  color: var(--stamp-red);
-}
-
 .sources-list {
   margin: 0.6rem 0 0;
   padding-left: 1.4rem;
@@ -816,8 +830,12 @@ button:active {
     padding: 0.9rem 0.85rem;
   }
 
-  .ev-input input {
-    max-width: 10rem;
+  .ev-input {
+    justify-content: center;
+  }
+
+  .ev-hint {
+    text-align: center;
   }
 
   .result {

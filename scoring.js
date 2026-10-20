@@ -4,7 +4,7 @@
 (function (root) {
   "use strict";
 
-  const LEVEL_ORDER = ["advanced", "intermediate", "beginner", "unfit"];
+  const LEVEL_ORDER = ["advanced", "intermediate", "beginner", "untrained"];
 
   function clamp(n, lo, hi) {
     return Math.max(lo, Math.min(hi, n));
@@ -81,21 +81,6 @@
     return out;
   }
 
-  // Rounds a (possibly blended) anchor to the precision its input is entered in.
-  function roundAnchor(ev, v) {
-    return ev.input === "seconds" ? roundScore(v) : Math.round(v);
-  }
-
-  // A sex with `blend` (e.g. "Other") takes the mean of the listed sexes'
-  // values; any other sex uses its own.
-  function valuesForSex(standard, sexId, valuesFor) {
-    const sex = standard.sexes.find((s) => s.id === sexId);
-    if (!sex || !sex.blend) return valuesFor(sexId);
-    const rows = sex.blend.map(valuesFor);
-    if (rows.some((r) => !r)) return null;
-    return rows[0].map((_, i) => rows.reduce((sum, r) => sum + r[i], 0) / rows.length);
-  }
-
   // Resolves an event's four absolute anchors for the given demographics, or
   // null if a variable the event depends on is missing.
   function resolveAnchors(standard, ev, demo) {
@@ -105,18 +90,18 @@
 
     if (ev.model === "table") {
       const parse = (v) => (ev.input === "time" || ev.input === "seconds" ? parseTime(v, true) : v);
-      const values = valuesForSex(standard, demo.sex, (id) => {
-        const row = ev.anchors[id] && ev.anchors[id][band.id];
-        return row ? row.map(parse) : null;
-      });
-      return values ? toAnchorObject(values.map((v) => roundAnchor(ev, v))) : null;
+      const row = ev.anchors[demo.sex] && ev.anchors[demo.sex][band.id];
+      return row ? toAnchorObject(row.map(parse)) : null;
     }
     if (ev.model === "bodyweight_ratio") {
-      const ratios = valuesForSex(standard, demo.sex, (id) => ev.ratios[id] || null);
+      const ratios = ev.ratios[demo.sex];
       if (!ratios) return null;
       const factor = standard.ageFactors[band.id] ?? 1;
       const step = standard.roundLoadsTo || 1;
-      const loads = ratios.map((r) => Math.round((r * demo.bodyweight * factor) / step) * step);
+      const { exponent, referenceBodyweightLbs } = standard.liftScaling;
+      const ref = referenceBodyweightLbs[demo.sex];
+      const scaledBodyweight = ref * Math.pow(demo.bodyweight / ref, exponent);
+      const loads = ratios.map((r) => Math.round((r * scaledBodyweight * factor) / step) * step);
       return toAnchorObject(loads);
     }
     return null;
@@ -128,15 +113,15 @@
   }
 
   function levelFor(ev, anchors, value) {
-    return LEVEL_ORDER.find((level) => level === "unfit" || meets(ev, value, anchors[level]));
+    return LEVEL_ORDER.find((level) => level === "untrained" || meets(ev, value, anchors[level]));
   }
 
   function zeroPointFor(ev, anchors) {
     if (ev.zeroAt != null) return ev.zeroAt;
-    const gap = Math.abs(anchors.beginner - anchors.unfit);
+    const gap = Math.abs(anchors.beginner - anchors.untrained);
     return ev.direction === "lower"
-      ? anchors.unfit + gap
-      : Math.max(0, anchors.unfit - gap);
+      ? anchors.untrained + gap
+      : Math.max(0, anchors.untrained - gap);
   }
 
   // Piecewise-linear interpolation through (zero, 0), (U, 2.5), (B, 5),
@@ -148,7 +133,7 @@
     const sign = ev.direction === "lower" ? -1 : 1;
     const curve = [
       [zeroPointFor(ev, anchors), 0],
-      [anchors.unfit, pts.unfit],
+      [anchors.untrained, pts.untrained],
       [anchors.beginner, pts.beginner],
       [anchors.intermediate, pts.intermediate],
       [anchors.advanced, pts.advanced],
@@ -196,6 +181,8 @@
       events,
       total,
       completedCount: scored.length,
+      // Points available across the events scored so far (10 per event).
+      possible: scored.length * standard.scoring.maxPoints,
       complete,
       grade: complete ? gradeFor(standard, total) : null,
     };
