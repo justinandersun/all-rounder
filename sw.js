@@ -2,14 +2,17 @@
 // online; every successful response refreshes the cache, which serves as the
 // fallback when offline. The shell is precached on install so the page works
 // offline after a single visit.
-const CACHE = "all-rounder-v1";
+//
+// The ?v= on the CSS and JS must match index.html. Bump it in both files, along
+// with CACHE, when any of them change: otherwise a browser can pair the new
+// page with an old script from its own HTTP cache.
+const CACHE = "all-rounder-v4";
 const SHELL = [
   "./",
-  "styles.css",
-  "standard.js",
-  "scoring.js",
-  "script.js",
-  "topo.svg",
+  "styles.css?v=4",
+  "standard.js?v=4",
+  "scoring.js?v=4",
+  "script.js?v=4",
   "favicon.svg",
   "manifest.webmanifest",
   "fonts/archivo-latin-var.woff2",
@@ -22,7 +25,7 @@ const SHELL = [
 ];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL.map((url) => new Request(url, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (event) => {
@@ -42,7 +45,7 @@ self.addEventListener("fetch", (event) => {
   const key = request.mode === "navigate" ? new URL("./", self.location).href : request;
 
   event.respondWith(
-    fetch(request)
+    fetch(request, { cache: "no-cache" }) // always revalidate with the server
       .then((response) => {
         if (response.ok) {
           const copy = response.clone();

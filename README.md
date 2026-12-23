@@ -22,13 +22,15 @@ Then visit `http://localhost:8000`.
 - `scoring.js`: pure scoring functions (anchor resolution, interpolation, levels, grades). Has no DOM dependencies, so it can be loaded in Node.
 - `script.js`: UI: renders the scorecard from the standard, live recalculation, share links.
 - `index.html`: page structure and copy.
-- `styles.css`: field-map styling.
-- `topo.svg`: topographic background.
+- `styles.css`: light and dark themes (color variables at the top).
 - `fonts/`: self-hosted Archivo (variable) and IBM Plex Mono, Latin subset. Both are under the SIL Open Font License 1.1.
 - `og-image.png`: social share preview image (1200×630).
 - `favicon.svg`, `icons/`: favicon and home-screen icons.
 - `manifest.webmanifest`: lets the page be installed as an app.
 - `sw.js`: service worker for offline use. It fetches from the network first and falls back to its cache, and precaches the files in `SHELL` on first visit. Add any new file the page needs to that list.
+
+When you change `styles.css` or any script, bump the `?v=` number in both `index.html` and `sw.js`
+(and `CACHE` in `sw.js`), so returning visitors get the new files together.
 
 ## Changing the standard
 

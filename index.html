@@ -9,37 +9,57 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="The All-Rounder">
 <meta property="og:description" content="A general physical fitness challenge: 1 day, 10 events, 100 points, graded A through D.">
-<meta property="og:image" content="og-image.png">
+<meta property="og:image" content="https://all-rounder-five.vercel.app/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="The All-Rounder">
 <meta name="twitter:description" content="A general physical fitness challenge: 1 day, 10 events, 100 points, graded A through D.">
-<meta name="twitter:image" content="og-image.png">
+<meta name="twitter:image" content="https://all-rounder-five.vercel.app/og-image.png">
 
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#2f3b24">
+<meta name="theme-color" content="#ffffff">
+<script>
+  // Set the theme before first paint: the saved choice, else the device's.
+  (() => {
+    let theme = null;
+    try { theme = localStorage.getItem("all-rounder:theme"); } catch (e) { /* storage unavailable */ }
+    if (theme !== "light" && theme !== "dark") {
+      theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    document.documentElement.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]').content = theme === "dark" ? "#0a0a0a" : "#ffffff";
+  })();
+</script>
 
 <link rel="preload" href="fonts/archivo-latin-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
 
-<main class="sheet">
+<button type="button" class="theme-toggle" id="theme-toggle">
+  <svg class="to-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
+  <svg class="to-dark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.5A9 9 0 0 1 9.5 3.5a9 9 0 1 0 11 11z"/></svg>
+  <span class="visually-hidden"><span class="to-light">Switch to light mode</span><span class="to-dark">Switch to dark mode</span></span>
+</button>
+
+<main>
 
   <header class="hero">
     <h1>The All-Rounder</h1>
-    <p class="tagline">1 Day. 10 Events. 100 Points.</p>
+    <p class="tagline">1 Day &middot; 10 Events &middot; 100 Points</p>
     <p class="lede">
       Take the All-Rounder fitness challenge! Complete ten events covering strength, power,
       endurance, speed, and cardio, in any order, within one calendar day. Each event is scored
       against benchmarks for your age, sex, and bodyweight where relevant.
     </p>
   </header>
+
+  <div class="sheet">
 
   <div class="version-notice" id="version-notice" hidden></div>
 
@@ -183,10 +203,12 @@
     <p class="copyright">&copy; <span id="copyright-year">2026</span> <a href="https://andersun.com" target="_blank" rel="noopener">Justin Andersun</a></p>
   </footer>
 
+  </div>
+
 </main>
 
-<script src="standard.js"></script>
-<script src="scoring.js"></script>
-<script src="script.js"></script>
+<script src="standard.js?v=4"></script>
+<script src="scoring.js?v=4"></script>
+<script src="script.js?v=4"></script>
 </body>
 </html>

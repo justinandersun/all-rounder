@@ -366,6 +366,29 @@
     return `Check out ${tag}: 1 day, 10 events, 100 points. How all-round is your fitness?`;
   }
 
+  // ---------- Theme ----------
+  // An inline script in index.html sets the theme before first paint. Until
+  // the visitor picks one, it follows the device setting.
+  const THEME_KEY = "all-rounder:theme";
+
+  function setTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]').content = theme === "dark" ? "#0a0a0a" : "#ffffff";
+  }
+
+  function initTheme() {
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      setTheme(next);
+      try { localStorage.setItem(THEME_KEY, next); } catch (e) { /* not persisted */ }
+    });
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
+      let saved = null;
+      try { saved = localStorage.getItem(THEME_KEY); } catch (err) { /* storage unavailable */ }
+      if (!saved) setTheme(e.matches ? "dark" : "light");
+    });
+  }
+
   // ---------- Wire up ----------
   function registerServiceWorker() {
     if (!("serviceWorker" in navigator) || !window.location.protocol.startsWith("http")) return;
@@ -373,6 +396,7 @@
   }
 
   function init() {
+    initTheme();
     renderStatic();
     registerServiceWorker();
 

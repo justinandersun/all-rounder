@@ -26,24 +26,31 @@
 }
 
 :root {
-  --cream: #efe8d3;
-  --cream-dark: #e2d9bd;
-  --paper: #f6f1e2;
-  --od-green: #2f3b24;
-  --od-green-light: #445133;
-  --olive: #66743f;
-  --khaki: #a99b6f;
-  --khaki-dark: #776c4a;
-  --khaki-light: #cfc49f;
-  --stamp-red: #7a2b1f;
-  --fail-red: #8c2f22;
-  --ink: #1c1a16;
-  --muted: #5e6650;
-
-  --level-advanced: var(--od-green);
-  --level-intermediate: var(--olive);
-  --level-beginner: #766838;
-  --level-untrained: #8c4a3c;
+  /* Light theme. Black and white with medal colors: bronze, silver, and gold
+     mark Beginner, Intermediate, and Advanced, and gold is the accent
+     elsewhere. Red is reserved for invalid entries. --accent is a fill (always under --on-accent text);
+     --accent-text is the shade that reads as text on --bg. */
+  color-scheme: light;
+  --bg: #fff;
+  --surface: #f2f2f2;
+  --text: #0a0a0a;
+  --text-soft: #333;
+  --muted: #595959;
+  --control: #8a8a8a;
+  --faint: #bdbdbd;
+  --line: #dcdcdc;
+  --bronze: #cf8a52;
+  --silver: #c3c8ce;
+  --gold: #f2c230;
+  --bronze-text: #96501f;
+  --silver-text: #636a72;
+  --gold-text: #7f5f00;
+  --accent: var(--gold);
+  --accent-hover: #dcab12;
+  --accent-text: var(--gold-text);
+  --on-accent: #0a0a0a;
+  --red: #c8102e;
+  --red-bg: #fdeef0;
 
   /* Two typefaces: Archivo for words (heavy and slightly expanded for
      display, regular for prose and labels), IBM Plex Mono for numbers and
@@ -59,29 +66,76 @@
   font-size: 16px;
 }
 
+/* Dark theme, on screen only: printouts are always black on white. */
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0a0a0a;
+    --surface: #1a1a1a;
+    --text: #fff;
+    --text-soft: #d6d6d6;
+    --muted: #a6a6a6;
+    --control: #757575;
+    --faint: #555;
+    --line: #2e2e2e;
+    --bronze-text: #dc9560;
+    --silver-text: #c3c8ce;
+    --gold-text: #f2c230;
+    --accent-hover: #ffd75e;
+    --red: #ff6b7d;
+    --red-bg: #33131a;
+  }
+}
+
 * {
   box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  padding: 2.5rem 1rem 4rem;
-  background-color: var(--cream-dark);
-  background-image: url("topo.svg");
-  background-size: cover;
-  background-position: center;
-  background-attachment: fixed;
-  color: var(--ink);
+  background: var(--bg);
+  color: var(--text);
   font-family: var(--sans);
   line-height: 1.5;
+}
+
+main {
+  padding: 2.5rem 1.25rem 3rem;
+}
+
+/* ---------- Theme toggle ---------- */
+.theme-toggle {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: none;
+  color: var(--text);
+}
+
+.theme-toggle:hover {
+  background: none;
+  color: var(--accent-text);
+}
+
+.theme-toggle svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+/* The icon shows the mode it switches to. */
+:root:not([data-theme="dark"]) .to-light,
+:root[data-theme="dark"] .to-dark {
+  display: none;
 }
 
 .sheet {
   max-width: 880px;
   margin: 0 auto;
-  background: var(--paper);
-  padding: 3rem 2.5rem 2rem;
-  box-shadow: 0 1px 2px rgba(47, 59, 36, 0.08), 0 12px 40px rgba(47, 59, 36, 0.12);
 }
 
 section {
@@ -90,7 +144,7 @@ section {
 
 h1, h2, h3 {
   text-transform: uppercase;
-  color: var(--od-green);
+  color: var(--text);
 }
 
 /* Display type */
@@ -116,11 +170,11 @@ button,
 
 h2 {
   display: inline-block;
-  letter-spacing: 0.14em;
-  font-size: 0.85rem;
-  color: var(--paper);
-  background: var(--od-green);
-  padding: 0.35rem 0.75rem;
+  letter-spacing: 0.04em;
+  font-size: 1.25rem;
+  line-height: 1.2;
+  border-left: 0.4rem solid var(--accent);
+  padding-left: 0.7rem;
   margin: 0 0 0.75rem;
 }
 
@@ -138,24 +192,29 @@ p {
 
 /* ---------- Hero ---------- */
 .hero {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 1rem 0 3.5rem;
   text-align: center;
-  margin-bottom: 2.5rem;
 }
 
 h1 {
   font-weight: 900;
-  font-stretch: 118%;
-  font-size: 3rem;
-  letter-spacing: 0.08em;
-  line-height: 1.05;
-  margin: 0 0 0.9rem;
+  font-stretch: 125%;
+  font-size: clamp(1.4rem, 7.2vw, 4.4rem);
+  letter-spacing: -0.015em;
+  line-height: 1;
+  white-space: nowrap;
+  color: inherit;
+  margin: 0 0 1.1rem;
 }
 
 .tagline {
   font-size: 1.15rem;
-  letter-spacing: 0.06em;
-  color: var(--od-green);
-  margin: 0 0 1.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+  margin: 0 0 1.5rem;
 }
 
 .standard-version {
@@ -163,9 +222,7 @@ h1 {
   font-size: var(--fs-label);
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--paper);
-  background: var(--od-green);
-  padding: 0.3rem 0.75rem;
+  color: var(--muted);
   margin: 0;
 }
 
@@ -182,8 +239,8 @@ h1 {
 }
 
 .version-notice {
-  background: #f1e3d6;
-  color: var(--stamp-red);
+  border: 2px solid var(--text);
+  font-weight: 600;
   font-size: var(--fs-small);
   padding: 0.75rem 1rem;
   margin: 0 0 2rem;
@@ -194,23 +251,17 @@ input[type="number"],
 input[type="text"] {
   font-family: var(--mono);
   font-size: 0.95rem;
-  background: #fffdf6;
-  border: 1px solid var(--khaki-light);
-  border-radius: 2px;
-  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--control);
+  color: var(--text);
   padding: 0.45rem 0.5rem;
   width: 5.5rem;
 }
 
 button:focus-visible,
 a:focus-visible {
-  outline: 2px solid var(--od-green);
+  outline: 2px solid var(--text);
   outline-offset: 2px;
-}
-
-.result button:focus-visible {
-  outline-color: var(--paper);
-  outline-offset: 3px;
 }
 
 .visually-hidden {
@@ -227,18 +278,18 @@ a:focus-visible {
 }
 
 input:focus {
-  outline: 2px solid var(--od-green);
+  outline: 2px solid var(--text);
   outline-offset: 1px;
-  border-color: var(--od-green);
+  border-color: var(--text);
 }
 
 input.invalid {
-  border-color: var(--fail-red);
-  background: #f5e2df;
+  border-color: var(--red);
+  background: var(--red-bg);
 }
 
 input::placeholder {
-  color: #78735f;
+  color: var(--muted);
 }
 
 .unit-label {
@@ -251,15 +302,15 @@ button {
   text-transform: uppercase;
   letter-spacing: 0.08em;
   font-size: 0.8rem;
-  background: var(--paper);
-  color: var(--od-green);
+  background: var(--accent);
+  color: var(--on-accent);
   border: none;
   padding: 0.75rem 1.4rem;
   cursor: pointer;
 }
 
 button:hover {
-  background: var(--cream);
+  background: var(--accent-hover);
 }
 
 button:active {
@@ -290,10 +341,10 @@ button:active {
   text-transform: uppercase;
   font-size: var(--fs-label);
   letter-spacing: 0.1em;
-  color: var(--od-green-light);
+  color: var(--text-soft);
 }
 
-/* Radio group drawn as a row of table cells; the chosen cell fills green. */
+/* Radio group drawn as a row of table cells; the chosen cell is inverted. */
 .segmented {
   display: flex;
 }
@@ -316,37 +367,28 @@ button:active {
   font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.15;
-  color: var(--od-green-light);
-  background: #fffdf6;
-  border: 1px solid var(--khaki-light);
+  color: var(--text-soft);
+  background: var(--bg);
+  border: 1px solid var(--control);
   padding: 0.5rem 0.9rem;
-  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .segment + .segment span {
   border-left: none;
 }
 
-.segment:first-child span {
-  border-radius: 2px 0 0 2px;
-}
-
-.segment:last-child span {
-  border-radius: 0 2px 2px 0;
-}
-
 .segment:hover span {
-  background: var(--cream);
+  background: var(--surface);
 }
 
 .segment input:checked + span {
-  background: var(--od-green);
-  border-color: var(--od-green);
-  color: var(--paper);
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
 }
 
 .segment input:focus-visible + span {
-  outline: 2px solid var(--od-green);
+  outline: 2px solid var(--text);
   outline-offset: 1px;
 }
 
@@ -367,16 +409,15 @@ button:active {
   font-weight: 700;
   font-stretch: 100%;
   letter-spacing: 0.1em;
-  color: var(--olive);
+  color: var(--muted);
   background: none;
-  border: 1px solid var(--khaki-light);
-  border-radius: 2px;
+  border: 1px solid var(--control);
   padding: 0.55rem 0.8rem;
 }
 
 .reset-btn:hover {
-  background: var(--cream);
-  color: var(--od-green);
+  background: var(--surface);
+  color: var(--text);
 }
 
 .inline-fields {
@@ -387,7 +428,7 @@ button:active {
 
 .demo-message {
   font-size: var(--fs-small);
-  color: var(--stamp-red);
+  font-weight: 600;
   margin: 0.9rem 0 0;
   text-align: center;
 }
@@ -401,8 +442,7 @@ button:active {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  gap: 0.5rem;
+  border-top: 2px solid var(--text);
 }
 
 .event-row {
@@ -417,8 +457,8 @@ button:active {
   justify-content: space-between;
   gap: 0.25rem 1rem;
   align-items: center;
-  background: #faf7ec;
-  padding: 0.9rem 1rem;
+  border-bottom: 1px solid var(--line);
+  padding: 1.05rem 0.5rem;
 }
 
 .ev-head {
@@ -431,7 +471,7 @@ button:active {
 .ev-num {
   font-size: 0.875rem;
   font-weight: 700;
-  color: var(--khaki-dark);
+  color: var(--muted);
   min-width: 1.25rem;
 }
 
@@ -459,8 +499,6 @@ button:active {
   flex-direction: column;
   align-items: center;
   padding: 0.3rem 0.2rem;
-  border-radius: 2px;
-  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .anchor-label {
@@ -474,26 +512,26 @@ button:active {
 .anchor-value {
   font-weight: 600;
   font-size: 0.875rem;
-  color: var(--ink);
+  color: var(--text);
   white-space: nowrap;
 }
 
 .event-row:not(.calibrated) .anchor-value {
-  color: var(--khaki-light);
+  color: var(--faint);
 }
 
-.anchor.reached {
-  color: var(--paper);
-}
+.anchor[data-level="advanced"] .anchor-label { color: var(--gold-text); }
+.anchor[data-level="intermediate"] .anchor-label { color: var(--silver-text); }
+.anchor[data-level="beginner"] .anchor-label { color: var(--bronze-text); }
 
-.anchor.reached .anchor-label,
-.anchor.reached .anchor-value {
-  color: var(--paper);
-}
+.anchor.reached[data-level="advanced"] { background: var(--gold); }
+.anchor.reached[data-level="intermediate"] { background: var(--silver); }
+.anchor.reached[data-level="beginner"] { background: var(--bronze); }
 
-.anchor.reached[data-level="advanced"] { background: var(--level-advanced); }
-.anchor.reached[data-level="intermediate"] { background: var(--level-intermediate); }
-.anchor.reached[data-level="beginner"] { background: var(--level-beginner); }
+.anchor.reached[data-level] .anchor-label,
+.anchor.reached[data-level] .anchor-value {
+  color: var(--on-accent);
+}
 
 .ev-input {
   grid-area: input;
@@ -508,7 +546,7 @@ button:active {
   margin: 0;
   font-size: var(--fs-label);
   line-height: 1.3;
-  color: var(--fail-red);
+  color: var(--red);
 }
 
 /* Each field is as wide as its longest expected entry, in mono characters. */
@@ -543,7 +581,7 @@ button:active {
 
 .score-earned {
   font-size: 1.2rem;
-  color: var(--od-green);
+  color: var(--text);
 }
 
 .score-avail {
@@ -556,13 +594,13 @@ button:active {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   font-weight: 700;
+  color: var(--muted);
   white-space: nowrap;
 }
 
-.level-chip[data-level="advanced"] { color: var(--level-advanced); }
-.level-chip[data-level="intermediate"] { color: var(--level-intermediate); }
-.level-chip[data-level="beginner"] { color: var(--level-beginner); }
-.level-chip[data-level="untrained"] { color: var(--level-untrained); }
+.level-chip[data-level="advanced"] { color: var(--gold-text); }
+.level-chip[data-level="intermediate"] { color: var(--silver-text); }
+.level-chip[data-level="beginner"] { color: var(--bronze-text); }
 
 .details-toggle {
   font-size: var(--fs-label);
@@ -570,7 +608,7 @@ button:active {
   letter-spacing: 0.12em;
   font-weight: 700;
   font-stretch: 100%;
-  color: var(--olive);
+  color: var(--muted);
   background: none;
   min-height: 1.5rem;
   padding: 0.3rem 0;
@@ -587,11 +625,11 @@ button:active {
 
 .details-toggle:hover {
   background: none;
-  color: var(--od-green);
+  color: var(--text);
 }
 
 .details-toggle:focus-visible {
-  outline: 2px solid var(--od-green);
+  outline: 2px solid var(--text);
 }
 
 .ev-details {
@@ -602,7 +640,7 @@ button:active {
 .ev-details ul {
   margin: 0.5rem 0 0.4rem;
   padding-left: 1.1rem;
-  color: var(--od-green-light);
+  color: var(--text-soft);
 }
 
 .ev-details li {
@@ -611,8 +649,8 @@ button:active {
 
 /* ---------- Result ---------- */
 .result {
-  background: var(--od-green);
-  color: var(--paper);
+  background: var(--surface);
+  border-top: 4px solid var(--accent);
   padding: 1.5rem 1.75rem;
   display: flex;
   flex-wrap: wrap;
@@ -637,24 +675,23 @@ button:active {
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--khaki-light);
+  color: var(--muted);
 }
 
 .result-value {
   font-size: 2.6rem;
   line-height: 1.1;
-  color: var(--paper);
 }
 
 /* Set like the level label beside a letter grade ("Intermediate"). */
 .result-value .incomplete {
   font-size: 1.6rem;
-  color: var(--khaki-light);
+  color: var(--muted);
 }
 
 .result-of {
   font-size: 1.6rem;
-  color: var(--khaki-light);
+  color: var(--muted);
   margin-left: 0.1rem;
 }
 
@@ -694,12 +731,12 @@ button:active {
 }
 
 .grade-table tbody th {
-  color: var(--od-green);
+  color: var(--text);
   width: 3.5rem;
 }
 
 .grade-table tbody tr + tr {
-  border-top: 1px solid var(--cream-dark);
+  border-top: 1px solid var(--line);
 }
 
 /* ---------- About (methodology / sources / disclaimer) ---------- */
@@ -708,7 +745,7 @@ button:active {
 }
 
 .disclosure {
-  background: var(--cream);
+  background: var(--surface);
   margin: 0.4rem 0;
 }
 
@@ -722,7 +759,7 @@ button:active {
   font-size: 0.75rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--od-green);
+  color: var(--text);
 }
 
 .disclosure summary::-webkit-details-marker {
@@ -740,11 +777,11 @@ button:active {
 }
 
 .disclosure summary:hover {
-  background: var(--cream-dark);
+  background: var(--line);
 }
 
 .disclosure summary:focus-visible {
-  outline: 2px solid var(--od-green);
+  outline: 2px solid var(--text);
   outline-offset: -2px;
 }
 
@@ -768,13 +805,13 @@ button:active {
 }
 
 .sources-list a {
-  color: var(--od-green);
-  text-decoration-color: var(--khaki-light);
+  color: var(--text);
+  text-decoration-color: var(--faint);
   text-underline-offset: 2px;
 }
 
 .sources-list a:hover {
-  text-decoration-color: var(--od-green);
+  text-decoration-color: var(--text);
 }
 
 /* ---------- Footer ---------- */
@@ -789,26 +826,22 @@ button:active {
 }
 
 .copyright a {
-  color: var(--od-green);
+  color: var(--text);
 }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 760px) {
-  body {
-    padding: 0;
+  main {
+    padding: 4rem 1rem 2rem;
   }
 
-  .sheet {
-    padding: 2rem 1rem 1.5rem;
-    box-shadow: none;
-  }
-
-  h1 {
-    font-size: 2rem;
+  .hero {
+    padding: 0 0 2.5rem;
   }
 
   .tagline {
-    font-size: 1rem;
+    font-size: min(1rem, 4.2vw);
+    white-space: nowrap;
   }
 
   .ev-name {
@@ -827,7 +860,7 @@ button:active {
       "input input"
       "details details";
     gap: 0.6rem 0.75rem;
-    padding: 0.9rem 0.85rem;
+    padding: 1rem 0;
   }
 
   .ev-input {
@@ -860,21 +893,23 @@ button:active {
     print-color-adjust: exact !important;
   }
 
-  body {
-    background: #fff;
+  main {
     padding: 0;
+  }
+
+  .hero {
+    padding: 0 0 1.5rem;
   }
 
   .sheet {
     max-width: none;
-    box-shadow: none;
-    padding: 0;
   }
 
   .event-row {
     break-inside: avoid;
   }
 
+  .theme-toggle,
   .details-toggle,
   .reset-btn,
   .ev-details,
@@ -889,7 +924,7 @@ button:active {
   input[type="number"],
   input[type="text"] {
     border: none;
-    border-bottom: 1px solid var(--od-green);
+    border-bottom: 1px solid var(--text);
     background: transparent;
     -webkit-appearance: none;
     appearance: none;
